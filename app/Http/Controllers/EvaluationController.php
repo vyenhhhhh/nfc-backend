@@ -40,7 +40,7 @@ class EvaluationController extends Controller
             'ratings' => $e->ratings ? json_decode($e->ratings, true) : null, 'average' => $e->average !== null ? (float) $e->average : null,
             'strengths' => $e->strengths, 'improvements' => $e->improvements, 'comments' => $e->comments,
             'recommendation' => $e->recommendation, 'file_path' => $e->file_path, 'original_name' => $e->original_name,
-            'evaluator_name' => $e->evaluator_name, 'evaluator_role' => $e->evaluator_role,
+            'evaluator_name' => \App\Services\EvaluatorName::of($e), 'evaluator_role' => $e->evaluator_role,
             'created_at' => $e->created_at, 'updated_at' => $e->updated_at,
         ];
     }
@@ -195,7 +195,7 @@ class EvaluationController extends Controller
         $auth = $this->auth($request);
         $e = \App\Services\SchemaCache::has('evaluations') ? DB::table('evaluations')->where('intern_id', $auth->id)->first() : null;
         if ($e && $e->mode === 'draft') $e = null;   // a draft is not submitted yet
-        return response()->json($e ? ['submitted' => true, 'mode' => $e->mode, 'evaluator_name' => $e->evaluator_name, 'updated_at' => $e->updated_at]
+        return response()->json($e ? ['submitted' => true, 'mode' => $e->mode, 'evaluator_name' => \App\Services\EvaluatorName::of($e), 'updated_at' => $e->updated_at]
                                    : ['submitted' => false]);
     }
 }

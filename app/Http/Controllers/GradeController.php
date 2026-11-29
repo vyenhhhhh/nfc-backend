@@ -134,7 +134,7 @@ class GradeController extends Controller
                 'appraisal' => $e && $e->mode === 'system' ? [
                     'id' => (int) $e->id, 'ratings' => json_decode($e->ratings ?: '{}', true), 'score' => $sup['total'], 'categories' => $sup['categories'],
                     'strengths' => $e->strengths, 'improvements' => $e->improvements, 'comments' => $e->comments, 'share_comments' => (bool) ($e->share_comments ?? true),
-                    'evaluator_name' => $e->evaluator_name, 'evaluator_role' => $e->evaluator_role, 'updated_at' => $e->updated_at,
+                    'evaluator_name' => \App\Services\EvaluatorName::of($e), 'evaluator_role' => $e->evaluator_role, 'updated_at' => $e->updated_at,
                 ] : null,
                 // the supervisor's own draft (not submitted yet): only the supervisor sees it
                 'draft' => $mine && $e && $e->mode === 'draft' ? [
@@ -259,7 +259,7 @@ class GradeController extends Controller
         return response()->json([
             'released' => true, 'final_grade' => (float) $g->final_grade, 'equivalent' => Grading::equivalent((float) $g->final_grade), 'released_at' => $g->finalized_at,
             // paper = the OJT coordinator encoded the HTE supervisor's signed paper appraisal (the coordinator only typed it in)
-            'supervisor' => ['score' => $sup['total'], 'categories' => $sup['categories'], 'by' => $e->evaluator_name ?? null,
+            'supervisor' => ['score' => $sup['total'], 'categories' => $sup['categories'], 'by' => \App\Services\EvaluatorName::of($e),
                              'paper' => ($e->evaluator_role ?? null) === 'ojt_coordinator',
                              'strengths' => ($e->share_comments ?? true) ? ($e->strengths ?? null) : null,
                              'improvements' => ($e->share_comments ?? true) ? ($e->improvements ?? null) : null],
